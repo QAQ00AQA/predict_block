@@ -1,0 +1,220 @@
+{
+  "total_molecules": 26,
+  "unit_info": {
+    "dipole_moment": "Debye",
+    "homo": "eV",
+    "lumo": "eV",
+    "lumo_homo_gap": "eV",
+    "polarizability": "Bohr³"
+  },
+  "molecules": [
+    {
+      "molecule_name": "14-Dioxane",
+      "dipole_moment": 1.7444,
+      "homo": -6.858358,
+      "lumo": 0.73634,
+      "lumo_homo_gap": 7.594698,
+      "polarizability": 55.019
+    },
+    {
+      "molecule_name": "Acrylonitrile",
+      "dipole_moment": 3.8635,
+      "homo": -7.903003,
+      "lumo": -1.542069,
+      "lumo_homo_gap": 6.360934,
+      "polarizability": 35.243333
+    },
+    {
+      "molecule_name": "AN",
+      "dipole_moment": 3.8266,
+      "homo": -8.882885,
+      "lumo": 1.021243,
+      "lumo_homo_gap": 9.904128,
+      "polarizability": 24.454
+    },
+    {
+      "molecule_name": "DEC",
+      "dipole_moment": 0.5383,
+      "homo": -7.595786,
+      "lumo": 1.364923,
+      "lumo_homo_gap": 8.960709,
+      "polarizability": 65.94
+    },
+    {
+      "molecule_name": "DEE",
+      "dipole_moment": 0.9297,
+      "homo": -6.756315,
+      "lumo": 2.532564,
+      "lumo_homo_gap": 9.288879,
+      "polarizability": 50.621
+    },
+    {
+      "molecule_name": "Diglyme",
+      "dipole_moment": 1.1785,
+      "homo": -6.851011,
+      "lumo": 2.129835,
+      "lumo_homo_gap": 8.980846,
+      "polarizability": 81.317
+    },
+    {
+      "molecule_name": "DMAc",
+      "dipole_moment": 3.5332,
+      "homo": -6.371818,
+      "lumo": 0.963555,
+      "lumo_homo_gap": 7.335373,
+      "polarizability": 54.989333
+    },
+    {
+      "molecule_name": "DMC",
+      "dipole_moment": 0.3954,
+      "homo": -7.714156,
+      "lumo": 1.252268,
+      "lumo_homo_gap": 8.966424,
+      "polarizability": 43.236
+    },
+    {
+      "molecule_name": "DME",
+      "dipole_moment": 1.2114,
+      "homo": -6.702436,
+      "lumo": 2.465624,
+      "lumo_homo_gap": 9.16806,
+      "polarizability": 55.025667
+    },
+    {
+      "molecule_name": "DMF",
+      "dipole_moment": 3.7163,
+      "homo": -6.596312,
+      "lumo": 0.888724,
+      "lumo_homo_gap": 7.485036,
+      "polarizability": 44.420667
+    },
+    {
+      "molecule_name": "DMMP",
+      "dipole_moment": 2.1455,
+      "homo": -7.553337,
+      "lumo": 1.988336,
+      "lumo_homo_gap": 9.541673,
+      "polarizability": 61.465
+    },
+    {
+      "molecule_name": "DOL",
+      "dipole_moment": 0.0,
+      "homo": -6.394676,
+      "lumo": 2.595966,
+      "lumo_homo_gap": 8.990642,
+      "polarizability": 49.612
+    },
+    {
+      "molecule_name": "EC",
+      "dipole_moment": 5.0612,
+      "homo": -7.984637,
+      "lumo": 1.091449,
+      "lumo_homo_gap": 9.076086,
+      "polarizability": 38.982667
+    },
+    {
+      "molecule_name": "EMC",
+      "dipole_moment": 0.4022,
+      "homo": -7.666264,
+      "lumo": 1.303425,
+      "lumo_homo_gap": 8.969689,
+      "polarizability": 54.329
+    },
+    {
+      "molecule_name": "EMS",
+      "dipole_moment": 4.3709,
+      "homo": -7.665447,
+      "lumo": 1.719487,
+      "lumo_homo_gap": 9.384935,
+      "polarizability": 56.262
+    },
+    {
+      "molecule_name": "EPN",
+      "dipole_moment": 3.9261,
+      "homo": -7.377007,
+      "lumo": 0.9075,
+      "lumo_homo_gap": 8.284506,
+      "polarizability": 62.205
+    },
+    {
+      "molecule_name": "FEC",
+      "dipole_moment": 4.4726,
+      "homo": -8.397706,
+      "lumo": 0.673482,
+      "lumo_homo_gap": 9.071188,
+      "polarizability": 39.657667
+    },
+    {
+      "molecule_name": "GBL",
+      "dipole_moment": 4.3156,
+      "homo": -7.199316,
+      "lumo": 0.40545,
+      "lumo_homo_gap": 7.604766,
+      "polarizability": 45.815667
+    },
+    {
+      "molecule_name": "MFA",
+      "dipole_moment": 2.9968,
+      "homo": -7.874703,
+      "lumo": -0.461233,
+      "lumo_homo_gap": 7.41347,
+      "polarizability": 40.613667
+    },
+    {
+      "molecule_name": "MPN",
+      "dipole_moment": 3.7693,
+      "homo": -7.485852,
+      "lumo": 0.882465,
+      "lumo_homo_gap": 8.368318,
+      "polarizability": 51.25
+    },
+    {
+      "molecule_name": "NMP",
+      "dipole_moment": 3.6416,
+      "homo": -6.359845,
+      "lumo": 1.025325,
+      "lumo_homo_gap": 7.38517,
+      "polarizability": 61.72
+    },
+    {
+      "molecule_name": "PC",
+      "dipole_moment": 5.2549,
+      "homo": -7.885588,
+      "lumo": 1.143967,
+      "lumo_homo_gap": 9.029554,
+      "polarizability": 50.060333
+    },
+    {
+      "molecule_name": "THF",
+      "dipole_moment": 1.6584,
+      "homo": -6.483929,
+      "lumo": 2.352969,
+      "lumo_homo_gap": 8.836898,
+      "polarizability": 45.301667
+    },
+    {
+      "molecule_name": "TMP",
+      "dipole_moment": 0.9738,
+      "homo": -7.684495,
+      "lumo": 1.778808,
+      "lumo_homo_gap": 9.463304,
+      "polarizability": 64.594333
+    },
+    {
+      "molecule_name": "TMS",
+      "dipole_moment": 4.89,
+      "homo": -7.486397,
+      "lumo": 1.43921,
+      "lumo_homo_gap": 8.925607,
+      "polarizability": 62.908667
+    },
+    {
+      "molecule_name": "VC",
+      "dipole_moment": 4.4144,
+      "homo": -6.881487,
+      "lumo": 0.075103,
+      "lumo_homo_gap": 6.956591,
+      "polarizability": 36.023667
+    }
+  ]
+}

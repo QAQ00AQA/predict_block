@@ -1,0 +1,51 @@
+# ESA 在 QM9 上预测极化率 alpha（单位 a0^3）
+
+dataset:
+  name: QM9
+  root: ./datasets/QM9
+  target: alpha
+  one_hot: true
+  pe_types: []
+
+model:
+  apply_attention_on: edge
+  layer_types: [M, M, M, P, S]
+  hidden_dims: [128, 128, 128, 128, 128]
+  num_heads: [16, 16, 16, 16, 16]
+  graph_dim: 256
+  mlp_type: gated_mlp
+  mlp_hidden_size: 128
+  mlp_layers: 2
+  mlp_dropout: 0.0
+  use_mlps: true
+  norm_type: LN
+  pre_or_post: post
+  xformers_or_torch_attn: torch
+  sab_dropout: 0.0
+  mab_dropout: 0.0
+  pma_dropout: 0.0
+  attn_residual_dropout: 0.0
+  pma_residual_dropout: 0.0
+
+training:
+  seed: 42
+  batch_size: 128
+  max_epochs: 200
+  patience: 30
+  precision: bf16
+  grad_clip: 0.5
+  monitor: "Validation MAE"
+  lr: 0.0001
+  weight_decay: 0.001
+  regression_loss: mse
+  out_path: ./runs_ori/qm9_alpha_baseline
+
+#moe:
+#  baseline_ckpt: "./runs/qm9_alpha_baseline/epoch200.ckpt"
+#  baseline_config_json: "./runs/qm9_alpha_baseline/hyperparameters.json"
+#  num_experts: 12
+#  top_k: 3
+#  aux_weight: 0.01
+#  freeze_attention: true
+#  train_output_head: true
+

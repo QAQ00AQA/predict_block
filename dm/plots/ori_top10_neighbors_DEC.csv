@@ -1,0 +1,11 @@
+molecule_id,smiles
+DEC_n1,[H]C#CC(C([H])([H])[H])(C([H])([H])[H])C(F)(F)F
+DEC_n2,[H]C#C[C@@]([H])(C(F)(F)F)C([H])([H])C([H])([H])[H]
+DEC_n3,[H]C([H])([H])C([H])([H])C#CC([H])([H])C(F)(F)F
+DEC_n4,[H]C([H])([H])C#CC([H])([H])C(F)(F)F
+DEC_n5,[H]C#CC([H])([H])[C@]([H])(C([H])([H])[H])C(F)(F)F
+DEC_n6,[H]C#C[C@@]([H])(C([H])([H])[H])C([H])([H])C(F)(F)F
+DEC_n7,[H]C#CC([H])([H])C([H])([H])C([H])([H])C(F)(F)F
+DEC_n8,[H]C#C[C@]([H])(C([H])([H])[H])C(F)(F)F
+DEC_n9,[H]C([H])([H])C#C[C@@]([H])(C([H])([H])[H])C(F)(F)F
+DEC_n10,[H]C#C[C@@]([H])(OC([H])([H])[H])C([H])([H])[H]

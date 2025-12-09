@@ -1,0 +1,53 @@
+# 通用配置文件：ESA 在 QM9 上预测 HOMO-LUMO gap（单位 eV）
+# 说明：同一份配置既可用于 baseline，也可用于 MoE（见最下方 moe: 段）
+
+dataset:
+  name: QM9                 # 数据集名称（内部调度器会根据 name 自动选择加载逻辑）
+  root: ./datasets/QM9     # 数据根目录
+  target: mu              # 预测目标：QM9 可选 {gap, alpha, mu, ...}
+  one_hot: true            # 节点元素是否做 one-hot 编码
+  pe_types: []             # 位置编码类型列表，例如: [lap_pe]
+
+model:
+  apply_attention_on: edge                 # edge: ESA；node: NSA
+  layer_types: [M, M, M, P, S]
+  hidden_dims: [128, 128, 128, 128, 128]
+  num_heads: [16, 16, 16, 16, 16]
+  graph_dim: 256
+  mlp_type: gated_mlp
+  mlp_hidden_size: 128
+  mlp_layers: 2                            # MLP 层数
+  mlp_dropout: 0.2                         # MLP dropout
+  use_mlps: true                           # 是否在注意力后使用 MLP
+  norm_type: LN                            # 归一化：LN 或 BN
+  pre_or_post: post                     # 前置或后置归一化
+  xformers_or_torch_attn: torch            # 注意力实现：torch（默认）/xformers
+  sab_dropout: 0.0
+  mab_dropout: 0.0
+  pma_dropout: 0.0
+  attn_residual_dropout: 0.0
+  pma_residual_dropout: 0.0
+
+training:
+  seed: 42
+  batch_size: 128
+  max_epochs: 200
+  patience: 50               # EarlyStopping 耐心
+  precision: bf16              # bf16 更快；Windows 上可用 32 更稳
+  grad_clip: 0.5
+  monitor: "Validation RMSE"    # 监控指标名称（与脚本内部一致）
+  lr: 0.0001
+  weight_decay: 0.001
+  regression_loss: mse         # mae/mse
+  out_path: ./runs_moe/qm9_mu_moe
+
+
+moe:
+ baseline_ckpt: "./runs_ori/qm9_mu_baseline/tb_logs/version_1/checkpoints/best-epoch=87-step=71192.ckpt"  # 训练后填入你的最优 ckpt
+ baseline_config_json: "./runs_ori/qm9_mu_baseline/baseline_config.json"
+ num_experts: 16
+ top_k: 4
+ aux_weight: 0.01
+ freeze_attention: true       
+ train_output_head: true
+

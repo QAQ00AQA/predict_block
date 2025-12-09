@@ -1,0 +1,10 @@
+molecule_id,smiles
+VC_n1,C/C=C/C(=O)O
+VC_n3,CC(=CC(=O)O)C
+VC_n4,CC(C)CC(=O)OCC1=CC=CC=C1
+VC_n5,[H]C([H])([H])OC1=NC(C([H])([H])[H])=NO1
+VC_n6,CC(C)NP(=O)(NC(C)C)F
+VC_n7,CCOC(=O)COC1=CC=C(C=C1)C
+VC_n8,C/C=C(\C)/C(=O)O
+VC_n9,CC(CCC=C(C)C)CC(=O)O
+VC_n10,CCOCC1=CC=CC=C1O

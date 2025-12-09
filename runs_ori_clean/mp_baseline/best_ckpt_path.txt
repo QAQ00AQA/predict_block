@@ -1,0 +1,1 @@
+runs_ori_clean/mp_baseline/tb_logs/version_0/checkpoints/best-epoch=78-step=9559.ckpt

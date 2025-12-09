@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+pandas
+numpy
+rdkit-pypi
+torch
+torch-geometric
+scikit-learn
+tqdm
+

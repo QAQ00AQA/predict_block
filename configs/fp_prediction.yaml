@@ -1,0 +1,51 @@
+# ESA 在自有 bp_mp_fp 数据集上预测闪点 FP（单位：°C）
+
+dataset:
+  name: BP_MP_FP
+  root: ./datasets/bp_mp_fp
+  target: FP
+  one_hot: true
+  pe_types: []
+
+model:
+  apply_attention_on: edge
+  layer_types: [M, M, M, P, S]
+  hidden_dims: [128, 128, 128, 128, 128]
+  num_heads: [8, 8, 8, 8, 8]
+  graph_dim: 256
+  mlp_type: gated_mlp
+  mlp_hidden_size: 128
+  mlp_layers: 2
+  mlp_dropout: 0.0
+  use_mlps: true
+  norm_type: LN
+  pre_or_post: pre
+  xformers_or_torch_attn: torch
+  sab_dropout: 0.0
+  mab_dropout: 0.0
+  pma_dropout: 0.0
+  attn_residual_dropout: 0.0
+  pma_residual_dropout: 0.0
+
+training:
+  seed: 42
+  batch_size: 128
+  max_epochs: 200
+  patience: 30
+  precision: 32
+  grad_clip: 0.5
+  monitor: "Validation MAE"
+  lr: 0.0001
+  weight_decay: 0.001
+  regression_loss: mse
+  out_path: ./runs_ori/fp_baseline
+
+#moe:
+#  baseline_ckpt: "./runs/fp_baseline/epoch200.ckpt"
+#  baseline_config_json: "./runs/fp_baseline/hyperparameters.json"
+#  num_experts: 12
+#  top_k: 3
+#  aux_weight: 0.01
+#  freeze_attention: true
+#  train_output_head: true
+

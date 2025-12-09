@@ -1,0 +1,63 @@
+Cluster 27.0 (n=1):
+  - MFA
+
+Cluster 56.0 (n=1):
+  - EPN
+
+Cluster 66.0 (n=1):
+  - VC
+
+Cluster 76.0 (n=1):
+  - DOL
+
+Cluster 95.0 (n=1):
+  - NMP
+
+Cluster 107.0 (n=2):
+  - DMC
+  - EMC
+
+Cluster 200.0 (n=1):
+  - EMS
+
+Cluster 294.0 (n=2):
+  - GBL
+  - DMF
+
+Cluster 448.0 (n=1):
+  - PC
+
+Cluster 507.0 (n=1):
+  - Acrylonitrile
+
+Cluster 516.0 (n=2):
+  - DEC
+  - DMMP
+
+Cluster 619.0 (n=1):
+  - TMS
+
+Cluster 714.0 (n=1):
+  - Diglyme
+
+Cluster 715.0 (n=1):
+  - DMAc
+
+Cluster 791.0 (n=2):
+  - MPN
+  - TMP
+
+Cluster 834.0 (n=1):
+  - 14-Dioxane
+
+Cluster 839.0 (n=2):
+  - EC
+  - FEC
+
+Cluster 896.0 (n=3):
+  - DME
+  - THF
+  - DEE
+
+Cluster 964.0 (n=1):
+  - AN

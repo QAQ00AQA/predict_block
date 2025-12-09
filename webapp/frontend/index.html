@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PredictBlock - 分子属性预测平台</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #6366f1;
+  --primary-dark: #4f46e5;
+  --primary-light: #a5b4fc;
+  --secondary: #0ea5e9;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --dark: #0f172a;
+  --gray-900: #1e293b;
+  --gray-700: #334155;
+  --gray-500: #64748b;
+  --gray-300: #cbd5e1;
+  --gray-100: #f1f5f9;
+  --white: #ffffff;
+  --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --gradient-2: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #f0f4ff 0%, #e8f4f8 50%, #faf5ff 100%);
+  color: var(--dark);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* Layout */
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  width: 260px;
+  background: var(--gradient-1);
+  color: var(--white);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  height: 100vh;
+  z-index: 100;
+  box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+}
+
+.sidebar-header {
+  padding: 28px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--white);
+}
+
+.brand-icon {
+  width: 42px;
+  height: 42px;
+  background: rgba(255,255,255,0.2);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.sidebar-nav { padding: 20px 16px; flex: 1; }
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  color: rgba(255,255,255,0.8);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: 8px;
+  border: none;
+  background: transparent;
+  width: 100%;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.nav-item:hover {
+  background: rgba(255,255,255,0.15);
+  color: var(--white);
+  transform: translateX(4px);
+}
+
+.nav-item.active {
+  background: rgba(255,255,255,0.25);
+  color: var(--white);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.nav-icon {
+  width: 20px;
+  height: 20px;
+  opacity: 0.9;
+}
+
+.sidebar-footer {
+  padding: 20px 24px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+}
+
+/* Main Content */
+main {
+  flex: 1;
+  margin-left: 260px;
+  padding: 32px 40px;
+  min-height: 100vh;
+}
+
+/* Header */
+.page-header {
+  margin-bottom: 32px;
+  animation: fadeInDown 0.5s ease;
+}
+
+.page-header h1 {
+  font-size: 32px;
+  font-weight: 700;
+  background: var(--gradient-2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+
+.page-header p {
+  color: var(--gray-500);
+  font-size: 16px;
+}
+
+/* Cards */
+.card {
+  background: var(--white);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  box-shadow: var(--shadow-lg);
+  margin-bottom: 24px;
+  border: 1px solid rgba(255,255,255,0.8);
+  transition: all 0.3s ease;
+  animation: fadeInUp 0.5s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-xl);
+  transform: translateY(-2px);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.card-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--dark);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-title-icon {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, var(--primary-light), var(--primary));
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 18px;
+}
+
+.card-subtitle {
+  font-size: 14px;
+  color: var(--gray-500);
+  margin-top: 4px;
+}
+
+/* Form Elements */
+label {
+  font-weight: 600;
+  display: block;
+  margin-bottom: 8px;
+  color: var(--gray-700);
+  font-size: 14px;
+}
+
+textarea, input, select {
+  font-family: inherit;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+textarea {
+  width: 100%;
+  min-height: 180px;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--gray-300);
+  padding: 16px;
+  background: var(--gray-100);
+  resize: vertical;
+}
+
+textarea:focus, input:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+  background: var(--white);
+}
+
+input, select {
+  border: 2px solid var(--gray-300);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  background: var(--white);
+}
+
+select[multiple] {
+  min-height: 240px;
+  border-radius: var(--radius-lg);
+  background: var(--gray-100);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.btn-primary {
+  background: var(--gradient-2);
+  color: var(--white);
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-secondary {
+  background: var(--white);
+  color: var(--primary);
+  border: 2px solid var(--primary-light);
+}
+
+.btn-secondary:hover {
+  background: var(--primary);
+  color: var(--white);
+}
+
+/* Tables */
+.table-wrapper {
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-100);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th {
+  background: linear-gradient(135deg, var(--gray-100), var(--white));
+  padding: 14px 16px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--gray-700);
+  border-bottom: 2px solid var(--gray-200);
+  white-space: nowrap;
+}
+
+td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--gray-100);
+  color: var(--gray-700);
+}
+
+tr:hover td {
+  background: var(--gray-100);
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-left: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge.measured {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  color: #92400e;
+}
+
+.badge.predicted {
+  background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+  color: #1e40af;
+}
+
+.badge.missing {
+  background: linear-gradient(135deg, #fee2e2, #fecaca);
+  color: #991b1b;
+}
+
+/* Page Sections */
+.page { display: none; }
+.page.active { display: block; }
+
+/* Grid */
+.grid {
+  display: grid;
+  gap: 20px;
+}
+
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+@media (max-width: 1024px) {
+  .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  main { margin-left: 0; padding: 20px; }
+  .sidebar { display: none; }
+}
+
+/* Loading Overlay */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.loading-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.loading-content {
+  background: var(--white);
+  padding: 40px 60px;
+  border-radius: var(--radius-xl);
+  text-align: center;
+  box-shadow: var(--shadow-xl);
+  animation: scaleIn 0.3s ease;
+}
+
+.loading-spinner {
+  width: 60px;
+  height: 60px;
+  border: 4px solid var(--gray-200);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 20px;
+}
+
+.loading-text {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--dark);
+  margin-bottom: 8px;
+}
+
+.loading-subtext {
+  font-size: 14px;
+  color: var(--gray-500);
+}
+
+/* Animations */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Stats Cards */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.stat-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.stat-icon.purple { background: linear-gradient(135deg, #a78bfa, #8b5cf6); }
+.stat-icon.blue { background: linear-gradient(135deg, #60a5fa, #3b82f6); }
+.stat-icon.green { background: linear-gradient(135deg, #34d399, #10b981); }
+.stat-icon.orange { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+
+.stat-info h3 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--dark);
+  margin: 0;
+}
+
+.stat-info p {
+  font-size: 13px;
+  color: var(--gray-500);
+  margin: 4px 0 0;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 60px 40px;
+  color: var(--gray-500);
+}
+
+.empty-state-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.empty-state h3 {
+  font-size: 18px;
+  color: var(--gray-700);
+  margin-bottom: 8px;
+}
+
+/* Result Cards */
+.result-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-100);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.result-card-header {
+  background: linear-gradient(135deg, var(--gray-100), var(--white));
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--gray-100);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.result-card-header h4 {
+  margin: 0;
+  font-size: 14px;
+  color: var(--dark);
+  font-family: 'Fira Code', monospace;
+}
+
+/* Checkbox Custom */
+input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+/* Config Card */
+.config-card {
+  background: linear-gradient(135deg, var(--gray-100), var(--white));
+  border: 1px dashed var(--gray-300);
+}
+
+.config-card label {
+  color: var(--gray-500);
+  font-size: 13px;
+}
+
+.config-card input {
+  background: var(--white);
+}
+
+/* ==================== 聚类可视化样式 ==================== */
+.cluster-viz-container {
+  position: relative;
+  width: 100%;
+  height: 600px;
+  background: radial-gradient(circle at center, #1e1b4b 0%, #0f0a1e 100%);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  margin-top: 20px;
+}
+
+.cluster-viz-canvas {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* 中心分子 */
+.center-molecule {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  box-shadow: 0 0 30px rgba(251, 191, 36, 0.6), 0 0 60px rgba(251, 191, 36, 0.3);
+  animation: pulse-glow 2s ease-in-out infinite;
+  transition: transform 0.3s ease;
+}
+
+.center-molecule:hover {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 30px rgba(251, 191, 36, 0.6), 0 0 60px rgba(251, 191, 36, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(251, 191, 36, 0.8), 0 0 80px rgba(251, 191, 36, 0.5); }
+}
+
+/* 邻居分子节点 */
+.molecule-node {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+.molecule-node:hover {
+  transform: translate(-50%, -50%) scale(1.8);
+  z-index: 50;
+}
+
+/* 节点颜色根据距离 */
+.molecule-node.dist-1 { background: linear-gradient(135deg, #34d399, #10b981); box-shadow: 0 0 12px rgba(52, 211, 153, 0.6); }
+.molecule-node.dist-2 { background: linear-gradient(135deg, #60a5fa, #3b82f6); box-shadow: 0 0 12px rgba(96, 165, 250, 0.6); }
+.molecule-node.dist-3 { background: linear-gradient(135deg, #a78bfa, #8b5cf6); box-shadow: 0 0 12px rgba(167, 139, 250, 0.6); }
+.molecule-node.dist-4 { background: linear-gradient(135deg, #f472b6, #ec4899); box-shadow: 0 0 12px rgba(244, 114, 182, 0.6); }
+.molecule-node.dist-5 { background: linear-gradient(135deg, #fb923c, #f97316); box-shadow: 0 0 12px rgba(251, 146, 60, 0.6); }
+
+/* 连接线 */
+.connection-line {
+  position: absolute;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.3), rgba(255,255,255,0.1));
+  transform-origin: left center;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* 分子信息弹窗 */
+.molecule-tooltip {
+  position: fixed;
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  box-shadow: var(--shadow-xl);
+  z-index: 1000;
+  min-width: 280px;
+  max-width: 400px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.2s ease;
+}
+
+.molecule-tooltip.active {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.tooltip-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.tooltip-header .icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.tooltip-header .icon.center { background: linear-gradient(135deg, #fde68a, #fbbf24); }
+.tooltip-header .icon.neighbor { background: linear-gradient(135deg, #dbeafe, #60a5fa); }
+
+.tooltip-smiles {
+  font-family: 'Fira Code', 'Consolas', monospace;
+  font-size: 13px;
+  background: var(--gray-100);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  word-break: break-all;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tooltip-smiles code {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.copy-btn {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.copy-btn:hover {
+  background: var(--primary-dark);
+}
+
+.copy-btn.copied {
+  background: var(--success);
+}
+
+.tooltip-props {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  font-size: 13px;
+}
+
+.tooltip-prop {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.tooltip-prop .label {
+  color: var(--gray-500);
+}
+
+.tooltip-prop .value {
+  font-weight: 600;
+  color: var(--dark);
+}
+
+.tooltip-actions {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--gray-100);
+  display: flex;
+  gap: 10px;
+}
+
+.tooltip-actions .btn {
+  flex: 1;
+  padding: 10px;
+  font-size: 13px;
+}
+
+/* 聚类信息面板 */
+.cluster-info-panel {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  min-width: 220px;
+  box-shadow: var(--shadow-lg);
+  z-index: 200;
+}
+
+.cluster-info-panel h4 {
+  font-size: 14px;
+  color: var(--gray-500);
+  margin-bottom: 8px;
+}
+
+.cluster-info-panel .center-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--dark);
+  margin-bottom: 4px;
+}
+
+.cluster-info-panel .center-smiles {
+  font-family: monospace;
+  font-size: 11px;
+  color: var(--gray-500);
+  word-break: break-all;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cluster-info-panel .stats {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--gray-100);
+  display: flex;
+  gap: 16px;
+}
+
+.cluster-info-panel .stat-item {
+  text-align: center;
+}
+
+.cluster-info-panel .stat-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.cluster-info-panel .stat-label {
+  font-size: 11px;
+  color: var(--gray-500);
+}
+
+/* 图例 */
+.cluster-legend {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: var(--radius-lg);
+  padding: 14px 18px;
+  box-shadow: var(--shadow-lg);
+  z-index: 200;
+}
+
+.cluster-legend h5 {
+  font-size: 12px;
+  color: var(--gray-500);
+  margin-bottom: 10px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--gray-700);
+  margin-bottom: 6px;
+}
+
+.legend-item:last-child {
+  margin-bottom: 0;
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.legend-dot.center { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+.legend-dot.dist-1 { background: linear-gradient(135deg, #34d399, #10b981); }
+.legend-dot.dist-2 { background: linear-gradient(135deg, #60a5fa, #3b82f6); }
+.legend-dot.dist-3 { background: linear-gradient(135deg, #a78bfa, #8b5cf6); }
+.legend-dot.dist-4 { background: linear-gradient(135deg, #f472b6, #ec4899); }
+.legend-dot.dist-5 { background: linear-gradient(135deg, #fb923c, #f97316); }
+
+/* 历史导航 */
+.cluster-history {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  gap: 8px;
+  z-index: 200;
+}
+
+.history-btn {
+  background: rgba(255, 255, 255, 0.95);
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  box-shadow: var(--shadow-md);
+  transition: all 0.2s;
+}
+
+.history-btn:hover:not(:disabled) {
+  background: var(--white);
+  transform: scale(1.1);
+}
+
+.history-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 点击提示 */
+.click-hint {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.9);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  color: var(--gray-500);
+  box-shadow: var(--shadow-md);
+  z-index: 200;
+}
+
+/* ==================== 分子卡片样式 ==================== */
+.molecule-cards-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 24px;
+  padding: 10px 0;
+}
+
+.molecule-card {
+  background: var(--white);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  transition: all 0.3s ease;
+  border: 1px solid var(--gray-100);
+}
+
+.molecule-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-xl);
+}
+
+.molecule-card-header {
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  padding: 20px;
+  display: flex;
+  gap: 20px;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.molecule-image-wrapper {
+  flex-shrink: 0;
+  width: 140px;
+  height: 140px;
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  border: 2px solid var(--gray-100);
+}
+
+.molecule-image-wrapper img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.molecule-image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  color: #92400e;
+  font-size: 12px;
+  text-align: center;
+  padding: 10px;
+}
+
+.molecule-image-placeholder .icon {
+  font-size: 36px;
+  margin-bottom: 8px;
+}
+
+.molecule-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.molecule-smiles {
+  font-family: 'Fira Code', 'Consolas', monospace;
+  font-size: 12px;
+  color: var(--gray-700);
+  background: var(--white);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  word-break: break-all;
+  line-height: 1.5;
+  border: 1px solid var(--gray-200);
+  margin-bottom: 12px;
+  max-height: 60px;
+  overflow-y: auto;
+}
+
+.molecule-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.molecule-actions .btn {
+  padding: 8px 14px;
+  font-size: 12px;
+}
+
+.molecule-card-body {
+  padding: 20px;
+}
+
+.properties-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+.property-item {
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-radius: var(--radius-md);
+  padding: 18px 16px;
+  text-align: center;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.property-item:hover {
+  border-color: var(--primary-light);
+  background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+}
+
+.property-item .label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gray-500);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.property-item .value {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 4px;
+}
+
+.property-item .source {
+  font-size: 10px;
+}
+
+.property-item .source.measured {
+  color: var(--success);
+}
+
+.property-item .source.predicted {
+  color: var(--primary);
+}
+
+.property-item .source.missing {
+  color: var(--danger);
+}
+
+.property-item.invalid {
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+}
+
+.property-item.invalid .value {
+  color: var(--danger);
+  font-size: 12px;
+}
+
+/* 分子卡片状态 */
+.molecule-card.error {
+  border-color: #fecaca;
+  background: linear-gradient(135deg, #fef2f2 0%, #fff 100%);
+}
+
+.molecule-card.error .molecule-card-header {
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+}
+</style>
+</head>
+<body>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-content">
+    <div class="loading-spinner"></div>
+    <div class="loading-text" id="loadingText">正在处理中...</div>
+    <div class="loading-subtext" id="loadingSubtext">请稍候，模型正在预测分子属性</div>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon">🧪</div>
+        <span>PredictBlock</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-page="predict">
+        <span class="nav-icon">📊</span>
+        <span>分子预测</span>
+      </button>
+      <button class="nav-item" data-page="cluster">
+        <span class="nav-icon">🔍</span>
+        <span>聚类浏览</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div>© 2025 PredictBlock</div>
+      <div style="margin-top:4px">Powered by ESA Model</div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main>
+    <!-- Page Header -->
+    <div class="page-header">
+      <h1>🔬 分子属性预测平台</h1>
+      <p>基于深度学习的分子性质预测系统，支持 alpha、mu、gap、homo、lumo、BP、FP、MP 等属性预测</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon purple">⚡</div>
+        <div class="stat-info">
+          <h3>8</h3>
+          <p>支持属性数</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">🧬</div>
+        <div class="stat-info">
+          <h3 id="statMolecules">0</h3>
+          <p>已预测分子</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">✅</div>
+        <div class="stat-info">
+          <h3 id="statSuccess">0</h3>
+          <p>成功预测</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">⏱️</div>
+        <div class="stat-info">
+          <h3 id="statTime">0s</h3>
+          <p>上次耗时</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Config Card -->
+    <div class="card config-card" style="padding: 16px 24px;">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <label style="margin: 0; white-space: nowrap;">🌐 API 地址</label>
+        <input id="apiBase" type="text" value="http://localhost:8000" style="flex: 1;" />
+        <button class="btn btn-secondary" id="testApiBtn" style="padding: 10px 16px;">
+          测试连接
+        </button>
+        <span id="apiStatus" style="font-size: 13px; color: var(--gray-500);">未测试</span>
+      </div>
+    </div>
+
+    <!-- Predict Page -->
+    <section id="page-predict" class="page active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              <div class="card-title-icon">🎯</div>
+              分子多属性预测
+            </div>
+            <div class="card-subtitle">输入 SMILES 字符串，系统将预测 8 种分子属性</div>
+          </div>
+          <button class="btn btn-primary" id="predictBtn">
+            <span>🚀</span>
+            <span>开始预测</span>
+          </button>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <label>📝 SMILES 列表（每行一个）</label>
+          <textarea id="smilesInput" placeholder="请输入 SMILES 字符串，每行一个，例如：
+CCO
+CC(=O)O
+C1COC(=O)O1"></textarea>
+          <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; color: var(--gray-500);">
+            <span>支持批量预测，最多 100 个分子</span>
+            <span id="smilesCount">已输入: 0 个</span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
+          <button class="btn btn-secondary" id="clearBtn" style="padding: 8px 16px; font-size: 13px;">
+            🗑️ 清空
+          </button>
+          <button class="btn btn-secondary" id="exampleBtn" style="padding: 8px 16px; font-size: 13px;">
+            📋 示例
+          </button>
+        </div>
+
+        <div id="predictResult">
+          <div class="empty-state">
+            <div class="empty-state-icon">🧪</div>
+            <h3>暂无预测结果</h3>
+            <p>请在上方输入 SMILES 并点击"开始预测"</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cluster Page -->
+    <section id="page-cluster" class="page">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              <div class="card-title-icon">🔍</div>
+              分子聚类可视化
+            </div>
+            <div class="card-subtitle">选择中心分子，探索相似分子网络</div>
+          </div>
+        </div>
+
+        <!-- 控制面板 -->
+        <div class="grid grid-4" style="margin-bottom: 24px;">
+          <div>
+            <label>🔤 搜索模板</label>
+            <input type="text" id="templateSearch" placeholder="输入名称或 SMILES" />
+          </div>
+          <div>
+            <label>📋 选择中心分子</label>
+            <select id="templateSelect">
+              <option value="">-- 请选择 --</option>
+            </select>
+          </div>
+          <div>
+            <label>🎯 查询范围</label>
+            <select id="scope">
+              <option value="global">全局搜索</option>
+              <option value="cluster">仅同簇</option>
+            </select>
+          </div>
+          <div style="display: flex; align-items: flex-end;">
+            <button class="btn btn-primary" id="clusterBtn" style="width: 100%;">
+              <span>🚀</span>
+              <span>开始探索</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="templateStatus" style="margin-bottom: 16px; font-size: 13px; color: var(--gray-500);">
+          点击"聚类浏览"菜单后将自动加载模板列表
+        </div>
+
+        <!-- 聚类可视化区域 -->
+        <div id="clusterResult">
+          <div class="empty-state">
+            <div class="empty-state-icon">🌐</div>
+            <h3>选择一个中心分子开始探索</h3>
+            <p>系统将展示与中心分子最相似的 100 个分子</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 分子信息弹窗 -->
+<div class="molecule-tooltip" id="moleculeTooltip">
+  <div class="tooltip-header">
+    <div class="icon neighbor" id="tooltipIcon">🧬</div>
+    <div>
+      <div style="font-weight: 600; color: var(--dark);" id="tooltipTitle">分子信息</div>
+      <div style="font-size: 12px; color: var(--gray-500);" id="tooltipSubtitle">距离: --</div>
+    </div>
+  </div>
+  <div class="tooltip-smiles">
+    <code id="tooltipSmiles">--</code>
+    <button class="copy-btn" id="copyBtn">复制</button>
+  </div>
+  <div class="tooltip-props" id="tooltipProps"></div>
+  <div class="tooltip-actions">
+    <button class="btn btn-primary" id="setAsCenterBtn">
+      🎯 设为中心
+    </button>
+  </div>
+</div>
+
+<script>
+// ==================== 常量与状态 ====================
+const DEFAULT_PROPERTIES = ["alpha", "mu", "gap", "homo", "lumo", "BP", "FP", "MP"];
+const EXAMPLE_SMILES = `CCO
+CC(=O)O
+C1COC(=O)O1
+CCN(CC)CC
+c1ccc2ccccc2c1`;
+
+let currentTemplates = [];
+let totalMolecules = 0;
+let totalSuccess = 0;
+
+// ==================== DOM 元素 ====================
+const navButtons = document.querySelectorAll('.nav-item');
+const pages = document.querySelectorAll('.page');
+const apiBaseInput = document.getElementById('apiBase');
+const loadingOverlay = document.getElementById('loadingOverlay');
+const loadingText = document.getElementById('loadingText');
+const loadingSubtext = document.getElementById('loadingSubtext');
+const templateStatus = document.getElementById('templateStatus');
+const templateSelect = document.getElementById('templateSelect');
+const smilesInput = document.getElementById('smilesInput');
+
+// ==================== 工具函数 ====================
+const getApiBase = () => apiBaseInput.value.replace(/\/$/, '');
+
+const showLoading = (text = '正在处理中...', subtext = '请稍候') => {
+  loadingText.textContent = text;
+  loadingSubtext.textContent = subtext;
+  loadingOverlay.classList.add('active');
+};
+
+const hideLoading = () => {
+  loadingOverlay.classList.remove('active');
+};
+
+const fetchJSON = async (url, opt) => {
+  const res = await fetch(url, opt);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+};
+
+const updateStats = (molecules, success, time) => {
+  totalMolecules += molecules;
+  totalSuccess += success;
+  document.getElementById('statMolecules').textContent = totalMolecules;
+  document.getElementById('statSuccess').textContent = totalSuccess;
+  document.getElementById('statTime').textContent = time.toFixed(2) + 's';
+};
+
+// ==================== 导航切换 ====================
+navButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    navButtons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    pages.forEach(p => p.classList.remove('active'));
+    document.getElementById(`page-${btn.dataset.page}`).classList.add('active');
+
+    if (btn.dataset.page === 'cluster' && currentTemplates.length === 0) {
+      loadTemplates();
+    }
+  });
+});
+
+// ==================== SMILES 计数 ====================
+smilesInput.addEventListener('input', () => {
+  const count = smilesInput.value.split(/\n+/).filter(s => s.trim()).length;
+  document.getElementById('smilesCount').textContent = `已输入: ${count} 个`;
+});
+
+// ==================== 清空与示例 ====================
+document.getElementById('clearBtn').addEventListener('click', () => {
+  smilesInput.value = '';
+  document.getElementById('smilesCount').textContent = '已输入: 0 个';
+});
+
+document.getElementById('exampleBtn').addEventListener('click', () => {
+  smilesInput.value = EXAMPLE_SMILES;
+  const count = EXAMPLE_SMILES.split(/\n+/).filter(s => s.trim()).length;
+  document.getElementById('smilesCount').textContent = `已输入: ${count} 个`;
+});
+
+// ==================== API 测试 ====================
+document.getElementById('testApiBtn').addEventListener('click', async () => {
+  const statusEl = document.getElementById('apiStatus');
+  statusEl.textContent = '测试中...';
+  statusEl.style.color = 'var(--gray-500)';
+
+  try {
+    const res = await fetch(`${getApiBase()}/health`);
+    if (res.ok) {
+      statusEl.textContent = '✅ 连接成功';
+      statusEl.style.color = 'var(--success)';
+    } else {
+      throw new Error('连接失败');
+    }
+  } catch (err) {
+    statusEl.textContent = '❌ 连接失败';
+    statusEl.style.color = 'var(--danger)';
+  }
+});
+
+// ==================== 预测功能 ====================
+document.getElementById('predictBtn').addEventListener('click', async () => {
+  const smiles = smilesInput.value.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  if (!smiles.length) {
+    alert('请至少输入一个 SMILES');
+    return;
+  }
+
+  const btn = document.getElementById('predictBtn');
+  btn.disabled = true;
+  showLoading('🔬 正在预测分子属性...', `正在处理 ${smiles.length} 个分子，请稍候`);
+
+  const startTime = performance.now();
+
+  try {
+    const data = await fetchJSON(`${getApiBase()}/api/predict`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ smiles, properties: DEFAULT_PROPERTIES })
+    });
+
+    const elapsed = (performance.now() - startTime) / 1000;
+    const molecules = data.molecules || [];
+
+    // 检查哪些分子预测成功，哪些失败
+    const successful = molecules.filter(m => {
+      const props = m.properties || {};
+      return Object.values(props).some(p => p && p.value != null);
+    });
+    const failed = molecules.filter(m => {
+      const props = m.properties || {};
+      return !Object.values(props).some(p => p && p.value != null);
+    });
+
+    updateStats(smiles.length, successful.length, elapsed);
+    renderPredictResult(molecules, smiles, failed);
+
+  } catch (err) {
+    console.error('预测错误:', err);
+    showPredictError(err.message || '网络错误，请检查后端服务是否正常运行');
+  } finally {
+    btn.disabled = false;
+    hideLoading();
+  }
+});
+
+// 显示预测错误
+function showPredictError(message) {
+  const wrap = document.getElementById('predictResult');
+  wrap.innerHTML = `
+    <div class="empty-state" style="background: linear-gradient(135deg, #fef2f2, #fee2e2); border-radius: 16px; padding: 40px;">
+      <div class="empty-state-icon">❌</div>
+      <h3 style="color: #dc2626;">预测失败</h3>
+      <p style="color: #7f1d1d;">${message}</p>
+      <div style="margin-top: 16px;">
+        <button class="btn btn-secondary" onclick="document.getElementById('testApiBtn').click();">
+          🔗 检查API连接
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== 渲染预测结果（卡片式布局） ====================
+function renderPredictResult(rows, inputSmiles, failedMolecules) {
+  const wrap = document.getElementById('predictResult');
+
+  if (!rows.length) {
+    wrap.innerHTML = `
+      <div class="empty-state" style="background: linear-gradient(135deg, #fef2f2, #fee2e2); border-radius: 16px; padding: 40px;">
+        <div class="empty-state-icon">⚠️</div>
+        <h3 style="color: #dc2626;">无法预测这些分子</h3>
+        <p style="color: #7f1d1d;">输入的 SMILES 可能无效或不被支持。请检查：</p>
+        <ul style="text-align: left; max-width: 400px; margin: 16px auto; color: #7f1d1d; font-size: 14px;">
+          <li>SMILES 格式是否正确</li>
+          <li>分子结构是否合理</li>
+          <li>是否包含不支持的原子类型</li>
+        </ul>
+      </div>`;
+    return;
+  }
+
+  // 显示失败警告（如果有）
+  let warningHtml = '';
+  if (failedMolecules && failedMolecules.length > 0) {
+    warningHtml = `
+      <div style="background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1px solid #f59e0b; border-radius: 12px; padding: 16px; margin-bottom: 20px;">
+        <div style="display: flex; align-items: flex-start; gap: 12px;">
+          <span style="font-size: 24px;">⚠️</span>
+          <div>
+            <h4 style="margin: 0 0 8px; color: #92400e;">部分分子预测失败</h4>
+            <p style="margin: 0 0 8px; font-size: 13px; color: #78350f;">以下 ${failedMolecules.length} 个 SMILES 无法预测：</p>
+            <div style="background: #fff; padding: 8px 12px; border-radius: 6px; font-family: monospace; font-size: 11px; color: #6b7280; max-height: 60px; overflow-y: auto;">
+              ${failedMolecules.map(m => m.smiles).join('<br>')}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // 生成分子卡片
+  let cardsHtml = rows.map((r, idx) => {
+    const props = r.properties || {};
+    const hasValidPrediction = Object.values(props).some(p => p && p.value != null);
+    const cardClass = hasValidPrediction ? '' : 'error';
+
+    // 分子图像
+    const imageHtml = r.image
+      ? `<img src="data:image/png;base64,${r.image}" alt="分子结构" />`
+      : `<div class="molecule-image-placeholder">
+           <span class="icon">🧪</span>
+           <span>无法生成<br>分子图</span>
+         </div>`;
+
+    // 属性网格
+    const propsHtml = DEFAULT_PROPERTIES.map(prop => {
+      const record = props[prop];
+      if (!record || record.value == null) {
+        return `
+          <div class="property-item invalid">
+            <div class="label">${prop}</div>
+            <div class="value">N/A</div>
+            <div class="source missing">无效</div>
+          </div>`;
+      }
+      const value = typeof record.value === 'number' ? record.value.toFixed(3) : record.value;
+      const sourceClass = record.source || 'missing';
+      const sourceText = record.source === 'measured' ? '实测' : record.source === 'predicted' ? '预测' : '未知';
+      return `
+        <div class="property-item">
+          <div class="label">${prop}</div>
+          <div class="value">${value}</div>
+          <div class="source ${sourceClass}">${sourceText}</div>
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="molecule-card ${cardClass}">
+        <div class="molecule-card-header">
+          <div class="molecule-image-wrapper">
+            ${imageHtml}
+          </div>
+          <div class="molecule-info">
+            <div class="molecule-smiles" title="${r.smiles}">${r.smiles}</div>
+            <div class="molecule-actions">
+              <button class="btn btn-secondary" onclick="copyToClipboard('${r.smiles.replace(/'/g, "\\'")}', this)">
+                📋 复制 SMILES
+              </button>
+              <button class="btn btn-secondary" onclick="useForCluster('${r.smiles.replace(/'/g, "\\'")}')">
+                🔍 查看聚类
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="molecule-card-body">
+          <div class="properties-grid">
+            ${propsHtml}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  wrap.innerHTML = `
+    ${warningHtml}
+    <div style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between;">
+      <h3 style="margin: 0; font-size: 18px; color: var(--dark);">
+        🧬 预测结果
+        <span style="font-size: 14px; font-weight: normal; color: var(--gray-500);">(${rows.length} 个分子)</span>
+      </h3>
+    </div>
+    <div class="molecule-cards-container">
+      ${cardsHtml}
+    </div>
+  `;
+}
+
+// 复制到剪贴板
+async function copyToClipboard(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '✅ 已复制';
+    btn.style.background = 'var(--success)';
+    btn.style.color = 'white';
+    setTimeout(() => {
+      btn.innerHTML = originalText;
+      btn.style.background = '';
+      btn.style.color = '';
+    }, 1500);
+  } catch (err) {
+    // 降级方案
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand('copy');
+    document.body.removeChild(textarea);
+    btn.innerHTML = '✅ 已复制';
+    setTimeout(() => {
+      btn.innerHTML = '📋 复制 SMILES';
+    }, 1500);
+  }
+}
+
+// 跳转到聚类页面并查询
+function useForCluster(smiles) {
+  // 切换到聚类页面
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.querySelector('[data-page="cluster"]').classList.add('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-cluster').classList.add('active');
+
+  // 如果模板已加载，尝试查询
+  if (currentTemplates.length > 0) {
+    clusterHistory = [];
+    queryAndRenderCluster(smiles);
+  } else {
+    alert('请等待模板加载完成后再试');
+    loadTemplates();
+  }
+}
+
+// ==================== 模板加载 ====================
+async function loadTemplates(keyword = '') {
+  templateStatus.innerHTML = '<span style="animation: pulse 1s infinite;">⏳ 加载模板中...</span>';
+  showLoading('📋 正在加载模板列表...', '请稍候');
+
+  try {
+    const data = await fetchJSON(
+      `${getApiBase()}/api/templates?limit=200&search=${encodeURIComponent(keyword)}`
+    );
+    currentTemplates = data.centers?.templates || [];
+    renderTemplateOptions();
+    templateStatus.innerHTML = `✅ 已加载 <strong>${currentTemplates.length}</strong> 个模板分子，请选择一个开始探索`;
+  } catch (err) {
+    templateStatus.innerHTML = `❌ 加载失败：${err.message}`;
+  } finally {
+    hideLoading();
+  }
+}
+
+function renderTemplateOptions() {
+  templateSelect.innerHTML = '<option value="">-- 请选择中心分子 --</option>';
+  currentTemplates.forEach(t => {
+    const opt = document.createElement('option');
+    opt.value = t.smiles;
+    opt.textContent = t.name ? `${t.name}` : t.smiles.substring(0, 40) + (t.smiles.length > 40 ? '...' : '');
+    opt.dataset.name = t.name || '';
+    opt.dataset.cluster = t.cluster || '';
+    templateSelect.appendChild(opt);
+  });
+}
+
+document.getElementById('templateSearch').addEventListener('change', e => {
+  loadTemplates(e.target.value);
+});
+
+// ==================== 聚类可视化状态 ====================
+let clusterHistory = [];
+let currentClusterData = null;
+let currentCenterSmiles = null;
+let hoveredMolecule = null;
+
+// ==================== 聚类查询 ====================
+document.getElementById('clusterBtn').addEventListener('click', async () => {
+  const selectedSmiles = templateSelect.value;
+  if (!selectedSmiles) {
+    alert('请先选择一个中心分子');
+    return;
+  }
+
+  // 清空历史
+  clusterHistory = [];
+  await queryAndRenderCluster(selectedSmiles);
+});
+
+async function queryAndRenderCluster(centerSmiles, addToHistory = true) {
+  const btn = document.getElementById('clusterBtn');
+  btn.disabled = true;
+  showLoading('🔍 正在查询近邻分子...', `以 ${centerSmiles.substring(0, 30)}${centerSmiles.length > 30 ? '...' : ''} 为中心`);
+
+  const payload = {
+    centers: [centerSmiles],
+    top_k: 100,
+    scope: document.getElementById('scope').value,
+    include_center: false
+  };
+
+  try {
+    const data = await fetchJSON(`${getApiBase()}/api/clusters`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const neighbors = data.centers?.[centerSmiles] || [];
+
+    // 检查是否找到该分子
+    if (neighbors.length === 0) {
+      hideLoading();
+      btn.disabled = false;
+      showClusterError(centerSmiles, '未找到近邻分子', '该分子可能不在数据库中，或者在当前搜索范围内没有相似分子。请尝试切换到"全局搜索"模式。');
+      return;
+    }
+
+    // 找到中心分子信息
+    const centerInfo = currentTemplates.find(t => t.smiles === centerSmiles) || { smiles: centerSmiles };
+
+    currentCenterSmiles = centerSmiles;
+    currentClusterData = { center: centerInfo, neighbors };
+
+    if (addToHistory) {
+      clusterHistory.push(centerSmiles);
+    }
+
+    renderClusterVisualization(centerInfo, neighbors);
+
+  } catch (err) {
+    console.error('聚类查询错误:', err);
+    showClusterError(centerSmiles, '查询失败', err.message || '网络错误，请检查后端服务是否正常运行');
+  } finally {
+    btn.disabled = false;
+    hideLoading();
+  }
+}
+
+// 显示聚类错误信息
+function showClusterError(smiles, title, message) {
+  const container = document.getElementById('clusterResult');
+  container.innerHTML = `
+    <div class="empty-state" style="background: linear-gradient(135deg, #fef2f2, #fee2e2); border-radius: 16px; padding: 40px;">
+      <div class="empty-state-icon">⚠️</div>
+      <h3 style="color: #dc2626;">${title}</h3>
+      <p style="color: #7f1d1d; margin-bottom: 16px;">${message}</p>
+      <div style="background: #fff; padding: 12px 16px; border-radius: 8px; font-family: monospace; font-size: 12px; color: #6b7280; word-break: break-all; max-width: 400px; margin: 0 auto;">
+        ${smiles}
+      </div>
+      <div style="margin-top: 20px;">
+        <button class="btn btn-secondary" onclick="document.getElementById('scope').value='global'; document.getElementById('clusterBtn').click();">
+          🌐 尝试全局搜索
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== 渲染聚类可视化 ====================
+function renderClusterVisualization(center, neighbors) {
+  const container = document.getElementById('clusterResult');
+
+  if (!neighbors.length) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">😕</div>
+        <h3>未找到近邻分子</h3>
+        <p>该分子在当前范围内没有找到相似分子</p>
+      </div>`;
+    return;
+  }
+
+  // 计算距离范围用于分级着色
+  const distances = neighbors.map(n => n.distance).filter(d => d != null);
+  const minDist = Math.min(...distances);
+  const maxDist = Math.max(...distances);
+  const distRange = maxDist - minDist || 1;
+
+  // 生成可视化 HTML
+  container.innerHTML = `
+    <div class="cluster-viz-container" id="clusterVizCanvas">
+      <!-- 信息面板 -->
+      <div class="cluster-info-panel">
+        <h4>🎯 当前中心</h4>
+        <div class="center-name">${center.name || '未命名分子'}</div>
+        <div class="center-smiles" title="${center.smiles}">${center.smiles}</div>
+        <div class="stats">
+          <div class="stat-item">
+            <div class="stat-value">${neighbors.length}</div>
+            <div class="stat-label">近邻数</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">${center.cluster ?? '-'}</div>
+            <div class="stat-label">簇编号</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 历史导航 -->
+      <div class="cluster-history">
+        <button class="history-btn" id="historyBackBtn" title="返回上一个" ${clusterHistory.length <= 1 ? 'disabled' : ''}>
+          ⬅️
+        </button>
+        <button class="history-btn" id="historyHomeBtn" title="回到起点" ${clusterHistory.length <= 1 ? 'disabled' : ''}>
+          🏠
+        </button>
+      </div>
+
+      <!-- 图例 -->
+      <div class="cluster-legend">
+        <h5>距离图例</h5>
+        <div class="legend-item"><div class="legend-dot center"></div> 中心分子</div>
+        <div class="legend-item"><div class="legend-dot dist-1"></div> 最近 (0-20%)</div>
+        <div class="legend-item"><div class="legend-dot dist-2"></div> 较近 (20-40%)</div>
+        <div class="legend-item"><div class="legend-dot dist-3"></div> 中等 (40-60%)</div>
+        <div class="legend-item"><div class="legend-dot dist-4"></div> 较远 (60-80%)</div>
+        <div class="legend-item"><div class="legend-dot dist-5"></div> 最远 (80-100%)</div>
+      </div>
+
+      <!-- 点击提示 -->
+      <div class="click-hint">💡 点击任意分子可将其设为新的中心</div>
+
+      <!-- 中心分子节点 -->
+      <div class="center-molecule" style="left: 50%; top: 50%;"
+           data-smiles="${center.smiles}"
+           data-name="${center.name || ''}"
+           data-cluster="${center.cluster || ''}"
+           data-is-center="true">
+        ⭐
+      </div>
+
+      <!-- 邻居分子节点 -->
+      ${neighbors.map((n, i) => {
+        // 计算位置 - 使用螺旋布局
+        const { x, y } = calculateNodePosition(i, neighbors.length, n.distance, minDist, distRange);
+        const distLevel = getDistanceLevel(n.distance, minDist, distRange);
+
+        return `
+          <div class="connection-line" style="${getLineStyle(50, 50, x, y)}"></div>
+          <div class="molecule-node dist-${distLevel}"
+               style="left: ${x}%; top: ${y}%;"
+               data-smiles="${n.smiles}"
+               data-name="${n.name || ''}"
+               data-distance="${n.distance?.toFixed(4) || '-'}"
+               data-cluster="${n.cluster || ''}"
+               data-source="${n.source || ''}"
+               data-props='${JSON.stringify(n.props || {})}'>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  // 绑定事件
+  bindClusterEvents();
+}
+
+// 计算节点位置（螺旋布局 + 距离影响）
+function calculateNodePosition(index, total, distance, minDist, distRange) {
+  // 归一化距离 (0-1)
+  const normalizedDist = distance != null ? (distance - minDist) / distRange : 0.5;
+
+  // 基础半径范围 15% - 45%
+  const baseRadius = 15 + normalizedDist * 30;
+
+  // 黄金角螺旋分布
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  const angle = index * goldenAngle;
+
+  // 添加一些随机扰动使分布更自然
+  const radiusJitter = (Math.random() - 0.5) * 5;
+  const angleJitter = (Math.random() - 0.5) * 0.3;
+
+  const finalRadius = baseRadius + radiusJitter;
+  const finalAngle = angle + angleJitter;
+
+  const x = 50 + finalRadius * Math.cos(finalAngle);
+  const y = 50 + finalRadius * Math.sin(finalAngle);
+
+  return { x: Math.max(5, Math.min(95, x)), y: Math.max(5, Math.min(95, y)) };
+}
+
+// 获取距离等级
+function getDistanceLevel(distance, minDist, distRange) {
+  if (distance == null) return 3;
+  const normalized = (distance - minDist) / distRange;
+  if (normalized < 0.2) return 1;
+  if (normalized < 0.4) return 2;
+  if (normalized < 0.6) return 3;
+  if (normalized < 0.8) return 4;
+  return 5;
+}
+
+// 生成连接线样式
+function getLineStyle(x1, y1, x2, y2) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const length = Math.sqrt(dx * dx + dy * dy);
+  const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+
+  return `left: ${x1}%; top: ${y1}%; width: ${length}%; transform: rotate(${angle}deg);`;
+}
+
+// ==================== 绑定聚类交互事件 ====================
+function bindClusterEvents() {
+  const tooltip = document.getElementById('moleculeTooltip');
+  const canvas = document.getElementById('clusterVizCanvas');
+
+  if (!canvas) return;
+
+  // 分子节点悬停事件
+  const nodes = canvas.querySelectorAll('.molecule-node, .center-molecule');
+
+  nodes.forEach(node => {
+    node.addEventListener('mouseenter', (e) => {
+      showMoleculeTooltip(e, node);
+    });
+
+    node.addEventListener('mouseleave', () => {
+      // 延迟隐藏，让用户有时间移动到tooltip上
+      setTimeout(() => {
+        if (!tooltip.matches(':hover') && !node.matches(':hover')) {
+          tooltip.classList.remove('active');
+        }
+      }, 100);
+    });
+
+    node.addEventListener('click', () => {
+      const smiles = node.dataset.smiles;
+      if (smiles && smiles !== currentCenterSmiles) {
+        queryAndRenderCluster(smiles, true);
+      }
+    });
+  });
+
+  // Tooltip 保持显示
+  tooltip.addEventListener('mouseleave', () => {
+    tooltip.classList.remove('active');
+  });
+
+  // 历史导航按钮
+  const backBtn = document.getElementById('historyBackBtn');
+  const homeBtn = document.getElementById('historyHomeBtn');
+
+  if (backBtn) {
+    backBtn.addEventListener('click', () => {
+      if (clusterHistory.length > 1) {
+        clusterHistory.pop(); // 移除当前
+        const prevSmiles = clusterHistory[clusterHistory.length - 1];
+        queryAndRenderCluster(prevSmiles, false);
+      }
+    });
+  }
+
+  if (homeBtn) {
+    homeBtn.addEventListener('click', () => {
+      if (clusterHistory.length > 1) {
+        const homeSmiles = clusterHistory[0];
+        clusterHistory = [];
+        queryAndRenderCluster(homeSmiles, true);
+      }
+    });
+  }
+}
+
+// ==================== 显示分子信息弹窗 ====================
+function showMoleculeTooltip(event, node) {
+  const tooltip = document.getElementById('moleculeTooltip');
+  const isCenter = node.dataset.isCenter === 'true';
+
+  // 设置图标
+  const iconEl = document.getElementById('tooltipIcon');
+  iconEl.className = `icon ${isCenter ? 'center' : 'neighbor'}`;
+  iconEl.textContent = isCenter ? '⭐' : '🧬';
+
+  // 设置标题
+  document.getElementById('tooltipTitle').textContent =
+    node.dataset.name || (isCenter ? '中心分子' : '邻居分子');
+
+  // 设置副标题
+  const subtitle = isCenter
+    ? `簇: ${node.dataset.cluster || '-'}`
+    : `距离: ${node.dataset.distance || '-'} | 簇: ${node.dataset.cluster || '-'}`;
+  document.getElementById('tooltipSubtitle').textContent = subtitle;
+
+  // 设置 SMILES
+  document.getElementById('tooltipSmiles').textContent = node.dataset.smiles;
+
+  // 设置属性
+  const propsEl = document.getElementById('tooltipProps');
+  try {
+    const props = JSON.parse(node.dataset.props || '{}');
+    const propNames = ['alpha', 'mu', 'homo', 'lumo', 'BP', 'FP', 'MP'];
+    propsEl.innerHTML = propNames.map(name => `
+      <div class="tooltip-prop">
+        <span class="label">${name}</span>
+        <span class="value">${props[name]?.toFixed?.(2) ?? '-'}</span>
+      </div>
+    `).join('');
+  } catch {
+    propsEl.innerHTML = '';
+  }
+
+  // 设置按钮状态
+  const setAsCenterBtn = document.getElementById('setAsCenterBtn');
+  if (isCenter || node.dataset.smiles === currentCenterSmiles) {
+    setAsCenterBtn.style.display = 'none';
+  } else {
+    setAsCenterBtn.style.display = 'block';
+    setAsCenterBtn.onclick = () => {
+      tooltip.classList.remove('active');
+      queryAndRenderCluster(node.dataset.smiles, true);
+    };
+  }
+
+  // 计算位置
+  const rect = node.getBoundingClientRect();
+  const tooltipRect = tooltip.getBoundingClientRect();
+
+  let left = rect.right + 10;
+  let top = rect.top;
+
+  // 确保不超出屏幕
+  if (left + 300 > window.innerWidth) {
+    left = rect.left - 300 - 10;
+  }
+  if (top + 300 > window.innerHeight) {
+    top = window.innerHeight - 320;
+  }
+
+  tooltip.style.left = `${left}px`;
+  tooltip.style.top = `${Math.max(10, top)}px`;
+  tooltip.classList.add('active');
+}
+
+// ==================== 复制功能 ====================
+document.getElementById('copyBtn').addEventListener('click', async function() {
+  const smiles = document.getElementById('tooltipSmiles').textContent;
+  try {
+    await navigator.clipboard.writeText(smiles);
+    this.textContent = '已复制!';
+    this.classList.add('copied');
+    setTimeout(() => {
+      this.textContent = '复制';
+      this.classList.remove('copied');
+    }, 1500);
+  } catch (err) {
+    // 降级方案
+    const textarea = document.createElement('textarea');
+    textarea.value = smiles;
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand('copy');
+    document.body.removeChild(textarea);
+    this.textContent = '已复制!';
+    this.classList.add('copied');
+    setTimeout(() => {
+      this.textContent = '复制';
+      this.classList.remove('copied');
+    }, 1500);
+  }
+});
+
+// ==================== 页面初始化 ====================
+document.addEventListener('DOMContentLoaded', () => {
+  // 触发初始 SMILES 计数
+  smilesInput.dispatchEvent(new Event('input'));
+});
+</script>
+</body>
+</html>
