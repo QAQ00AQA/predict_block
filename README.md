@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/PyTorch-2.0+-red.svg" alt="PyTorch">
 </p>
 
-基于 ESA (Equivariant Spherical Attention) 模型的分子属性预测系统，支持多种物理化学性质的预测，并提供交互式的分子聚类浏览功能。
+基于 ESA-MOE 模型的分子属性预测系统，支持多种物理化学性质的预测，并提供交互式的分子聚类浏览功能。
 
 ## ✨ 功能特性
 
